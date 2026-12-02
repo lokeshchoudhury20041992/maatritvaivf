@@ -2,9 +2,10 @@
 
 import { useState } from 'react';
 import { CalendarHeart, Send, Loader2 } from 'lucide-react';
-import { v4 as uuidv4 } from 'uuid';
-import { supabase } from '@/lib/supabase';
-import { trackConsultationFormConversion } from '@/lib/tracking';
+import { submitLead } from '@/lib/submitLead';
+import { useRouter } from 'next/navigation';
+import { markLeadSubmitted } from '@/lib/leadSubmitted';
+import ConsentCheckbox from '@/components/ConsentCheckbox';
 
 export default function ContactForm() {
     const [formData, setFormData] = useState({
@@ -16,49 +17,36 @@ export default function ContactForm() {
     });
     const [loading, setLoading] = useState(false);
     const [submitted, setSubmitted] = useState(false);
+    const [error, setError] = useState('');
+    const [consent, setConsent] = useState(false);
+    const router = useRouter();
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setLoading(true);
+        setError('');
 
-        try {
-            const { error } = await supabase
-                .from('form_submissions')
-                .insert([
-                    {
-                        id: uuidv4(),
-                        fullname: `${formData.firstName} ${formData.lastName}`.trim(),
-                        phonenumber: formData.phone,
-                        preferreddate: formData.date,
-                        additionalnotes: formData.message,
-                        serviceordoctor: 'General Inquiry / Consultation',
-                        source_page: '/contact',
-                        supabase_saved: true,
-                        make_sent: false,
-                        created_at: new Date().toISOString()
-                    }
-                ]);
+        const result = await submitLead({
+            fullname: `${formData.firstName} ${formData.lastName}`.trim(),
+            phonenumber: formData.phone,
+            preferreddate: formData.date,
+            additionalnotes: formData.message,
+            serviceordoctor: 'General Inquiry / Consultation',
+            source_page: '/contact',
+            consent,
+        });
 
-            if (error) {
-                console.error('Supabase error:', error);
-            }
-
-            setSubmitted(true);
-            trackConsultationFormConversion({
-                action: 'book_appointment',
-                form_name: 'contact_form'
-            });
-            setFormData({ firstName: '', lastName: '', phone: '', date: '', message: '' });
-        } catch (err) {
-            console.error('Submission error:', err);
-            setSubmitted(true); // Show success anyway
-            trackConsultationFormConversion({
-                action: 'book_appointment',
-                form_name: 'contact_form'
-            });
-        } finally {
-            setLoading(false);
+        setLoading(false);
+        if (!result.ok) {
+            setError(result.error || 'Could not submit. Please try again.');
+            return;
         }
+
+        setSubmitted(true);
+        markLeadSubmitted('contact_form');
+        setFormData({ firstName: '', lastName: '', phone: '', date: '', message: '' });
+        setConsent(false);
+        router.push('/thank-you');
     };
 
     if (submitted) {
@@ -148,6 +136,10 @@ export default function ContactForm() {
                     ></textarea>
                 </div>
 
+                <div className="mt-2">
+                    <ConsentCheckbox id="consent-contact" checked={consent} onChange={setConsent} />
+                </div>
+
                 <button 
                     type="submit" 
                     disabled={loading}
@@ -156,6 +148,7 @@ export default function ContactForm() {
                     {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
                     {loading ? 'Submitting...' : 'Submit Request'}
                 </button>
+                {error && <p className="text-sm text-center text-red-600 mt-3">{error}</p>}
                 <p className="text-xs text-center text-gray-400 mt-4">Your details are kept confidential and used only to respond to your enquiry.</p>
             </form>
         </div>

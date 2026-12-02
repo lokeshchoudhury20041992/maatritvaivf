@@ -89,7 +89,7 @@ export default function BestIVFSpecialistPage() {
             {/* ═══════════════════════════════════════════════════════════════
                 SECTION 1 — HERO AUTHORITY BLOCK
             ═══════════════════════════════════════════════════════════════ */}
-            <section className="bg-gradient-to-br from-navy to-navy-light py-16 lg:py-24">
+            <section className="bg-gradient-to-br from-navy to-navy-light py-14 lg:py-20">
                 <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="grid lg:grid-cols-5 gap-12 items-center">
                         <div className="lg:col-span-3">
@@ -97,7 +97,7 @@ export default function BestIVFSpecialistPage() {
                                 <Award className="w-4 h-4 text-gold" />
                                 <span className="text-sm text-white/90 font-medium">IVF Specialist in Kolkata</span>
                             </div>
-                            <h1 className="font-heading text-4xl lg:text-5xl font-bold text-white mb-4">
+                            <h1 className="font-heading text-3xl lg:text-[44px] leading-tight font-bold text-white mb-4">
                                 IVF Specialist in Kolkata — Fertility Care with Dr. Ankita Mandal
                             </h1>
                             <p className="text-rose-pale font-medium text-lg mb-3">

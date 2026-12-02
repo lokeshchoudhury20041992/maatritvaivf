@@ -49,7 +49,7 @@ export default function TrustBar() {
     ];
 
     return (
-        <section ref={ref} className="py-16 bg-cream/50 relative z-10">
+        <section ref={ref} className="py-10 lg:py-12 bg-cream/50 relative z-10">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="grid grid-cols-2 gap-8 max-w-3xl mx-auto">
                     {stats.map((stat, index) => (

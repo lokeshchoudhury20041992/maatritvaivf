@@ -23,10 +23,10 @@ export default function DoctorsPage() {
             <SchemaMarkup schema={breadcrumbs} />
 
             {/* Hero Section */}
-            <section className="bg-gradient-to-br from-navy to-navy-light pt-32 pb-16 lg:py-24 lg:pt-36 relative overflow-hidden">
+            <section className="bg-gradient-to-br from-navy to-navy-light py-14 lg:py-20 relative overflow-hidden">
                 <div className="absolute top-0 right-0 -mt-20 -mr-20 w-96 h-96 bg-rose-deep/20 blur-3xl rounded-full pointer-events-none"></div>
                 <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-                    <h1 className="font-heading text-4xl lg:text-5xl font-bold text-white mb-6">
+                    <h1 className="font-heading text-3xl lg:text-[44px] leading-tight font-bold text-white mb-6">
                         Meet Our Doctors
                     </h1>
                     <p className="text-lg text-white/80 max-w-2xl mx-auto leading-relaxed">
@@ -36,7 +36,7 @@ export default function DoctorsPage() {
             </section>
 
             {/* Doctors Profile Section */}
-            <section className="py-16 lg:py-24 bg-cream">
+            <section className="py-14 lg:py-20 bg-cream">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
                     
                     {/* Dr. Ankita Mandal */}

@@ -28,12 +28,12 @@ export default function ServiceCard({ title, description, href, icon, index, ima
             className="h-full"
         >
             <Link href={href} className="group block h-full">
-                <div className="relative h-full bg-white rounded-[2rem] overflow-hidden border border-gray-100 shadow-[0_4px_20px_rgba(0,0,0,0.03)] hover:shadow-[0_20px_50px_rgba(225,29,72,0.1)] transition-all duration-500 hover:-translate-y-2 flex flex-col group-hover:border-rose-pale/50">
+                <div className="relative h-full bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-[0_4px_20px_rgba(0,0,0,0.03)] hover:shadow-[0_20px_50px_rgba(225,29,72,0.1)] transition-all duration-500 hover:-translate-y-2 flex flex-col group-hover:border-rose-pale/50">
                     {/* Background Decorative Gradient */}
                     <div className="absolute top-0 right-0 w-32 h-32 bg-rose-pale/20 blur-[80px] rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
                     
                     {image && (
-                        <div className="relative h-60 w-full overflow-hidden">
+                        <div className="relative h-52 w-full overflow-hidden">
                             <Image 
                                 src={image} 
                                 alt={title} 
@@ -51,17 +51,17 @@ export default function ServiceCard({ title, description, href, icon, index, ima
                         </div>
                     )}
                     
-                    <div className="p-8 lg:p-10 flex flex-col flex-1 relative z-10">
+                    <div className="p-6 lg:p-7 flex flex-col flex-1 relative z-10">
                         {!image && (
                             <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-rose-deep/10 to-rose-pale flex items-center justify-center text-rose-deep mb-6 group-hover:bg-rose-deep group-hover:text-white group-hover:shadow-lg group-hover:shadow-rose-deep/20 transition-all duration-500">
                                 {icon}
                             </div>
                         )}
                         
-                        <h3 className="font-heading text-2xl font-extrabold text-navy mb-4 group-hover:text-rose-deep transition-all duration-300">
+                        <h3 className="font-heading text-xl font-bold text-navy mb-3 group-hover:text-rose-deep transition-all duration-300">
                             {title}
                         </h3>
-                        <p className="text-gray-600 leading-relaxed mb-8 flex-1 group-hover:text-navy/80 transition-colors">
+                        <p className="text-[15px] text-gray-600 leading-relaxed mb-5 flex-1 group-hover:text-navy/80 transition-colors">
                             {description}
                         </p>
                         

@@ -57,7 +57,7 @@ export default async function ConditionPage({ params }: { params: Promise<{ slug
       <SchemaMarkup schema={schema} />
       <article className="max-w-4xl mx-auto px-4 py-8 md:py-16">
         <header className="mb-10 text-center">
-          <h1 className="text-3xl md:text-5xl font-bold text-gray-900 mb-6">{condition.content.h1}</h1>
+          <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-6">{condition.content.h1}</h1>
           <p className="text-xl text-gray-600 mb-8">{condition.content.intro}</p>
         </header>
 

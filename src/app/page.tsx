@@ -94,48 +94,48 @@ export default function HomePage() {
       <TrustBar />
 
       {/* Services Section */}
-      <section className="py-20 lg:py-32 bg-cream/50 relative overflow-hidden">
+      <section className="py-14 lg:py-20 bg-cream/50 relative overflow-hidden">
         {/* Decorative Background Pattern */}
         <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(#e11d48 0.5px, transparent 0.5px)', backgroundSize: '24px 24px' }} />
         <div className="absolute -top-24 -right-24 w-96 h-96 bg-rose-pale/20 blur-[120px] rounded-full" />
         <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-gold-light/20 blur-[120px] rounded-full" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="text-center mb-16 lg:mb-20">
+          <div className="text-center mb-12">
             <div className="inline-flex items-center gap-2 px-5 py-2.5 bg-rose-pale/80 backdrop-blur-sm rounded-full mb-6 border border-rose-deep/10 shadow-sm animate-fade-in">
               <Stethoscope className="w-4 h-4 text-rose-deep" />
               <span className="text-xs font-bold text-rose-deep uppercase tracking-widest">Our Medical Expertise</span>
             </div>
-            <h2 className="font-heading text-4xl lg:text-6xl font-black text-navy mb-6 tracking-tight">
+            <h2 className="font-heading text-3xl lg:text-[44px] font-bold text-navy mb-4 tracking-tight">
               Comprehensive <span className="text-rose-deep">Fertility</span> Care
             </h2>
-            <div className="w-24 h-1.5 bg-gradient-to-r from-rose-deep to-gold mx-auto rounded-full mb-8" />
-            <p className="text-navy/70 max-w-2xl mx-auto text-lg lg:text-xl font-medium leading-relaxed">
+            <div className="w-16 h-1 bg-gradient-to-r from-rose-deep to-gold mx-auto rounded-full mb-5" />
+            <p className="text-gray-600 max-w-2xl mx-auto text-base lg:text-lg leading-relaxed">
               From initial consultation to treatment and follow-up, with care
               planned by Dr. Ankita Mandal and the clinical team.
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-10">
+          <div className="flex flex-wrap justify-center gap-6 lg:gap-8 [&>*]:w-full md:[&>*]:w-[calc(50%-12px)] lg:[&>*]:w-[calc(33.333%-22px)]">
             {services.map((service, index) => (
               <ServiceCard key={service.href} {...service} index={index} />
             ))}
           </div>
 
-          <div className="text-center mt-16">
+          <div className="text-center mt-12">
             <Link
               href="/ivf-cost-kolkata"
-              className="inline-flex items-center gap-3 px-10 py-5 bg-navy text-white font-bold rounded-full hover:bg-rose-deep transition-all duration-300 shadow-xl hover:shadow-rose-deep/30 hover:-translate-y-1"
+              className="group inline-flex h-12 items-center gap-2 px-7 bg-navy text-white text-[15px] font-semibold rounded-full hover:bg-rose-deep transition-all duration-200 shadow-lg hover:-translate-y-0.5"
             >
               View IVF Cost Breakdown
-              <ArrowRight className="w-5 h-5 group-hover:translate-x-1" />
+              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
             </Link>
           </div>
         </div>
       </section>
 
       {/* Why Choose Dr. Ankita */}
-      <section className="py-16 lg:py-24 bg-white">
+      <section className="py-14 lg:py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div>
@@ -211,7 +211,7 @@ export default function HomePage() {
       </section>
 
       {/* Expertise & Facilities */}
-      <section className="py-16 lg:py-24 bg-white overflow-hidden">
+      <section className="py-14 lg:py-20 bg-white overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             <div className="relative">
@@ -264,8 +264,8 @@ export default function HomePage() {
               </div>
 
               <Link
-                href="/contact"
-                className="inline-flex items-center gap-2 px-8 py-4 bg-rose-deep text-white font-bold rounded-full hover:bg-rose-700 transition-all shadow-lg hover:shadow-rose-deep/20"
+                href="#book"
+                className="inline-flex h-12 items-center gap-2 px-7 bg-rose-deep text-white text-[15px] font-semibold rounded-full hover:bg-[#9e3a5e] transition-all shadow-lg shadow-rose-deep/20"
               >
                 Schedule a Visit
                 <ArrowRight className="w-4 h-4" />
@@ -276,7 +276,7 @@ export default function HomePage() {
       </section>
 
       {/* Condition Hubs Teaser */}
-      <section className="py-16 lg:py-24 bg-cream">
+      <section className="py-14 lg:py-20 bg-cream">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="font-heading text-3xl lg:text-4xl font-bold text-navy mb-4">

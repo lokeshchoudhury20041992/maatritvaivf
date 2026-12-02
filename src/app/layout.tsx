@@ -7,7 +7,7 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import LeadForm from '@/components/LeadForm';
 import SchemaMarkup from '@/components/SchemaMarkup';
-import StickyMobileBar from '@/components/StickyMobileBar';
+import LeadSourceCapture from '@/components/LeadSourceCapture';
 import { getMedicalClinicSchema, getPhysicianSchema } from '@/lib/schema-helpers';
 
 const jakarta = Plus_Jakarta_Sans({
@@ -96,13 +96,13 @@ gtag('config', 'AW-17172169546');`}
         </Script>
       </head>
       <body className="antialiased">
+        <LeadSourceCapture />
         <SchemaMarkup schema={getMedicalClinicSchema()} />
         <SchemaMarkup schema={getPhysicianSchema()} />
         <Navbar />
         <main className="pt-16 lg:pt-20 pb-20 lg:pb-0">{children}</main>
         <Footer />
         <LeadForm />
-        <StickyMobileBar />
       </body>
     </html>
   );

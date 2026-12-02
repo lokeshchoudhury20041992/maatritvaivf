@@ -1,272 +1,254 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Calendar, X, Send, User, Phone, CalendarDays } from 'lucide-react';
-import Image from 'next/image';
-import { v4 as uuidv4 } from 'uuid';
-import { supabase } from '@/lib/supabase';
-import { trackConsultationFormConversion } from '@/lib/tracking';
+import { usePathname, useRouter } from 'next/navigation';
+import { Calendar, X, Send, User, Phone, CalendarDays, MessageCircle, MessageSquareText } from 'lucide-react';
+import { submitLead } from '@/lib/submitLead';
+import { markLeadSubmitted } from '@/lib/leadSubmitted';
+import ConsentCheckbox from '@/components/ConsentCheckbox';
+
+// Global booking popup. Opens when:
+//  - any link with href="#book" is clicked (navbar, hero, CTAs, mobile bar)
+//  - window.dispatchEvent(new Event('open-booking')) is called
+//  - automatically once per session after AUTO_OPEN_MS (not on excluded pages)
+const AUTO_OPEN_MS = 25000;
+const AUTO_KEY = 'booking_popup_auto_shown';
+const NO_AUTO_PATHS = ['/contact', '/thank-you', '/privacy-policy'];
+
+const emptyForm = { name: '', phone: '', date: '', message: '' };
 
 export default function LeadForm() {
-    const [isExpanded, setIsExpanded] = useState(false);
-    const [formData, setFormData] = useState({ name: '', phone: '', date: '' });
-    const [submitted, setSubmitted] = useState(false);
+    const router = useRouter();
+    const pathname = usePathname();
+    const [open, setOpen] = useState(false);
+    const [formData, setFormData] = useState(emptyForm);
+    const [consent, setConsent] = useState(false);
     const [loading, setLoading] = useState(false);
+    const [error, setError] = useState('');
+
+    const openModal = useCallback(() => {
+        setError('');
+        setOpen(true);
+    }, []);
+
+    // Intercept "#book" links anywhere on the site
+    useEffect(() => {
+        const onClick = (e: MouseEvent) => {
+            const a = (e.target as HTMLElement)?.closest?.('a');
+            if (!a) return;
+            const href = a.getAttribute('href') || '';
+            if (href === '#book' || href.endsWith('/#book')) {
+                e.preventDefault();
+                openModal();
+            }
+        };
+        const onEvent = () => openModal();
+        document.addEventListener('click', onClick, true);
+        window.addEventListener('open-booking', onEvent);
+        return () => {
+            document.removeEventListener('click', onClick, true);
+            window.removeEventListener('open-booking', onEvent);
+        };
+    }, [openModal]);
+
+    // Auto open once per session
+    useEffect(() => {
+        if (NO_AUTO_PATHS.some((p) => pathname?.startsWith(p))) return;
+        try {
+            if (sessionStorage.getItem(AUTO_KEY)) return;
+        } catch {
+            return;
+        }
+        const t = setTimeout(() => {
+            try { sessionStorage.setItem(AUTO_KEY, '1'); } catch {}
+            setOpen((o) => o || true);
+        }, AUTO_OPEN_MS);
+        return () => clearTimeout(t);
+    }, [pathname]);
+
+    // Close on Escape + lock page scroll while open
+    useEffect(() => {
+        if (!open) return;
+        const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+        document.addEventListener('keydown', onKey);
+        const prev = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        try { sessionStorage.setItem(AUTO_KEY, '1'); } catch {}
+        return () => {
+            document.removeEventListener('keydown', onKey);
+            document.body.style.overflow = prev;
+        };
+    }, [open]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setLoading(true);
+        setError('');
 
-        try {
-            // Mapping fields to public.form_submissions
-            const { error } = await supabase
-                .from('form_submissions')
-                .insert([
-                    {
-                        id: uuidv4(),
-                        fullname: formData.name,
-                        phonenumber: formData.phone,
-                        preferreddate: formData.date,
-                        serviceordoctor: 'Dr. Ankita Mandal',
-                        source_page: typeof window !== 'undefined' ? window.location.pathname : '/',
-                        supabase_saved: true,
-                        make_sent: false,
-                        created_at: new Date().toISOString()
-                    }
-                ]);
+        const result = await submitLead({
+            fullname: formData.name,
+            phonenumber: formData.phone,
+            preferreddate: formData.date,
+            additionalnotes: formData.message,
+            serviceordoctor: 'Dr. Ankita Mandal',
+            source_page: typeof window !== 'undefined' ? window.location.pathname : '/',
+            consent,
+        });
 
-            if (error) {
-                console.error('Supabase error:', error);
-            }
-
-            setSubmitted(true);
-            trackConsultationFormConversion({
-                action: 'book_appointment',
-                form_name: 'lead_form'
-            });
-            setTimeout(() => {
-                setSubmitted(false);
-                setIsExpanded(false);
-                setFormData({ name: '', phone: '', date: '' });
-                setLoading(false);
-            }, 3000);
-        } catch (err) {
-            console.error('Submission error:', err);
-            setLoading(false);
-            // Show success anyway to not block user, but log error
-            setSubmitted(true);
-            trackConsultationFormConversion({
-                action: 'book_appointment',
-                form_name: 'lead_form'
-            });
+        setLoading(false);
+        if (!result.ok) {
+            setError(result.error || 'Could not submit. Please try again.');
+            return;
         }
+
+        markLeadSubmitted('popup_form');
+        setFormData(emptyForm);
+        setConsent(false);
+        setOpen(false);
+        router.push('/thank-you');
     };
+
+    const today = new Date().toISOString().split('T')[0];
+    const inputCls =
+        'w-full h-11 pl-10 pr-3 bg-gray-50 border border-gray-200 rounded-xl text-sm text-navy placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-rose-deep/20 focus:border-rose-deep/40 focus:bg-white transition';
 
     return (
         <>
-            {/* Desktop floating form */}
-            <div className="hidden lg:block fixed bottom-8 right-8 z-40" id="book">
-                <AnimatePresence mode="wait">
-                    {!isExpanded ? (
-                        <motion.button
-                            key="trigger"
-                            initial={{ scale: 0, rotate: -10 }}
-                            animate={{ scale: 1, rotate: 0 }}
-                            exit={{ scale: 0, rotate: 10 }}
-                            whileHover={{ scale: 1.1, rotate: 5 }}
-                            whileTap={{ scale: 0.9 }}
-                            onClick={() => setIsExpanded(true)}
-                            className="w-16 h-16 rounded-full bg-gradient-to-r from-rose-deep to-rose-light text-white shadow-[0_10px_25px_-5px_rgba(180,67,108,0.4)] hover:shadow-[0_20px_35px_-5px_rgba(180,67,108,0.5)] flex items-center justify-center transition-all duration-300 relative group"
-                        >
-                            <Calendar className="w-7 h-7" />
-                            <span className="absolute -top-1 -right-1 w-4 h-4 bg-gold rounded-full border-2 border-white animate-pulse" />
-                        </motion.button>
-                    ) : (
-                        <motion.div
-                            key="form"
-                            initial={{ opacity: 0, scale: 0.9, y: 40, filter: 'blur(10px)' }}
-                            animate={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
-                            exit={{ opacity: 0, scale: 0.9, y: 40, filter: 'blur(10px)' }}
-                            className="w-[360px] bg-white rounded-3xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.2)] border border-gray-100 overflow-hidden"
-                        >
-                            <div className="bg-gradient-to-br from-navy to-navy-light p-6 relative">
-                                <div className="flex items-center gap-4">
-                                    <div className="relative w-14 h-14 rounded-2xl overflow-hidden border-2 border-white/20">
-                                        <Image src="/images/img/dr_ankita.png" alt="Dr. Ankita" fill className="object-cover" />
-                                    </div>
-                                    <div className="flex-1">
-                                        <h3 className="font-heading font-bold text-white text-lg">Quick Booking</h3>
-                                        <p className="text-white/60 text-xs mt-0.5">Start your journey today</p>
-                                    </div>
-                                    <button 
-                                        onClick={() => setIsExpanded(false)} 
-                                        className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
-                                    >
-                                        <X className="w-4 h-4" />
-                                    </button>
-                                </div>
-                            </div>
-                            
-                            {submitted ? (
-                                <motion.div 
-                                    initial={{ opacity: 0, y: 10 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    className="p-10 text-center"
-                                >
-                                    <div className="w-20 h-20 mx-auto bg-green-50 rounded-full flex items-center justify-center mb-6">
-                                        <span className="text-4xl">✨</span>
-                                    </div>
-                                    <h4 className="font-heading font-bold text-navy text-xl mb-2">Request Received!</h4>
-                                    <p className="text-sm text-gray-500">Dr. Ankita&apos;s team will call you within 24 hours.</p>
-                                </motion.div>
-                            ) : (
-                                <form onSubmit={handleSubmit} className="p-6 space-y-4">
-                                    <div className="space-y-1">
-                                        <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Full Name</label>
-                                        <div className="relative group">
-                                            <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 group-focus-within:text-rose-deep transition-colors" />
-                                            <input
-                                                type="text"
-                                                placeholder="Enter your name"
-                                                required
-                                                value={formData.name}
-                                                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                                className="w-full pl-11 pr-4 py-4 bg-gray-50 border border-transparent rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-deep/20 focus:bg-white focus:border-rose-deep/30 transition-all duration-300"
-                                            />
-                                        </div>
-                                    </div>
-                                    <div className="space-y-1">
-                                        <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Phone Number</label>
-                                        <div className="relative group">
-                                            <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 group-focus-within:text-rose-deep transition-colors" />
-                                            <input
-                                                type="tel"
-                                                placeholder="10-digit number"
-                                                required
-                                                pattern="[0-9]{10}"
-                                                value={formData.phone}
-                                                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                                                className="w-full pl-11 pr-4 py-4 bg-gray-50 border border-transparent rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-deep/20 focus:bg-white focus:border-rose-deep/30 transition-all duration-300"
-                                            />
-                                        </div>
-                                    </div>
-                                    <div className="space-y-1">
-                                        <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Preferred Date</label>
-                                        <div className="relative group">
-                                            <CalendarDays className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 group-focus-within:text-rose-deep transition-colors" />
-                                            <input
-                                                type="date"
-                                                required
-                                                value={formData.date}
-                                                onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                                                className="w-full pl-11 pr-4 py-4 bg-gray-50 border border-transparent rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-deep/20 focus:bg-white focus:border-rose-deep/30 transition-all duration-300"
-                                            />
-                                        </div>
-                                    </div>
-                                    <button
-                                        type="submit"
-                                        disabled={loading}
-                                        className="w-full py-4 bg-gradient-to-r from-rose-deep to-rose-light text-white font-bold rounded-2xl shadow-[0_10px_20px_-5px_rgba(180,67,108,0.3)] hover:shadow-[0_15px_25px_-5px_rgba(180,67,108,0.4)] hover:translate-y-[-2px] active:translate-y-[0px] transition-all duration-300 flex items-center justify-center gap-2 mt-2 disabled:opacity-70 disabled:cursor-not-allowed"
-                                    >
-                                        {loading ? (
-                                            <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                                        ) : (
-                                            <>
-                                                <Send className="w-4 h-4" />
-                                                Confirm Appointment
-                                            </>
-                                        )}
-                                    </button>
-                                    <p className="text-[10px] text-center text-gray-400 font-medium">✨ Priority scheduling for web requests</p>
-                                </form>
-                            )}
-                        </motion.div>
-                    )}
-                </AnimatePresence>
-            </div>
+            {/* Desktop floating button */}
+            <button
+                type="button"
+                onClick={openModal}
+                aria-label="Book a consultation"
+                className="hidden lg:flex fixed bottom-6 right-6 z-40 items-center gap-2 h-12 pl-4 pr-5 rounded-full bg-rose-deep text-white text-sm font-semibold shadow-xl shadow-rose-deep/30 hover:bg-[#9e3a5e] hover:-translate-y-0.5 transition-all"
+            >
+                <Calendar className="w-4 h-4" />
+                Book Consultation
+            </button>
 
-            {/* Mobile sticky footer */}
-            <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 slide-up">
-                <div className="bg-white/80 backdrop-blur-xl border-t border-gray-100 shadow-[0_-10px_30px_rgba(0,0,0,0.08)] px-5 py-4 rounded-t-[32px]">
-                    <div className="flex items-center gap-3 max-w-md mx-auto">
-                        <a
-                            href="tel:+918100343839"
-                            className="flex-1 flex items-center justify-center gap-2 py-4 bg-navy text-white font-bold rounded-2xl text-sm hover:scale-[0.98] transition-all"
-                        >
-                            <Phone className="w-4 h-4" />
-                            Call Us
+            {/* Mobile bottom bar */}
+            {pathname !== '/thank-you' && (
+                <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-gray-200 px-3 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(0,0,0,0.06)]">
+                    <div className="grid grid-cols-3 gap-2">
+                        <a href="tel:+918100343839" className="flex h-11 items-center justify-center gap-1.5 rounded-xl border border-navy/15 text-navy text-sm font-semibold">
+                            <Phone className="w-4 h-4" /> Call
                         </a>
-                        <button
-                            onClick={() => setIsExpanded(!isExpanded)}
-                            className="flex-1 flex items-center justify-center gap-2 py-4 bg-gradient-to-r from-rose-deep to-rose-light text-white font-bold rounded-2xl text-sm shadow-lg shadow-rose-200"
-                        >
-                            <Calendar className="w-4 h-4" />
-                            Book Now
+                        <a href="https://wa.me/918100343839" target="_blank" rel="noopener noreferrer" className="flex h-11 items-center justify-center gap-1.5 rounded-xl bg-green-600 text-white text-sm font-semibold">
+                            <MessageCircle className="w-4 h-4" /> WhatsApp
+                        </a>
+                        <button type="button" onClick={openModal} className="flex h-11 items-center justify-center gap-1.5 rounded-xl bg-rose-deep text-white text-sm font-semibold">
+                            <Calendar className="w-4 h-4" /> Book
                         </button>
                     </div>
                 </div>
+            )}
 
-                {/* Mobile expanded form */}
-                <AnimatePresence>
-                    {isExpanded && (
+            {/* Popup */}
+            <AnimatePresence>
+                {open && (
+                    <motion.div
+                        className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                    >
+                        <div className="absolute inset-0 bg-navy/60 backdrop-blur-sm" onClick={() => setOpen(false)} />
                         <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: 'auto', opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            className="bg-white border-t border-gray-100 overflow-hidden"
+                            role="dialog"
+                            aria-modal="true"
+                            aria-labelledby="booking-title"
+                            initial={{ y: 40, opacity: 0 }}
+                            animate={{ y: 0, opacity: 1 }}
+                            exit={{ y: 40, opacity: 0 }}
+                            transition={{ type: 'spring', damping: 26, stiffness: 300 }}
+                            className="relative w-full sm:max-w-md max-h-[92vh] overflow-y-auto bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl"
                         >
-                            {submitted ? (
-                                <div className="p-8 text-center bg-gray-50/50">
-                                    <p className="font-heading font-bold text-navy text-xl">Thank You! ✨</p>
-                                    <p className="text-sm text-gray-500 mt-2">Personalised care is on its way.</p>
-                                </div>
-                            ) : (
-                                <form onSubmit={handleSubmit} className="p-6 space-y-4 max-w-md mx-auto">
-                                    <div className="flex items-center gap-3 mb-2">
-                                        <div className="relative w-10 h-10 rounded-xl overflow-hidden">
-                                            <Image src="/images/img/dr_ankita.png" alt="Dr. Ankita" fill className="object-cover" />
-                                        </div>
-                                        <h3 className="font-bold text-navy leading-tight">Request an appointment with <br/><span className="text-rose-deep">Dr. Ankita Mandal</span></h3>
-                                    </div>
+                            <div className="relative bg-gradient-to-br from-rose-deep to-rose-light px-6 pt-6 pb-5 text-white">
+                                <button
+                                    type="button"
+                                    onClick={() => setOpen(false)}
+                                    aria-label="Close"
+                                    className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition"
+                                >
+                                    <X className="w-4 h-4" />
+                                </button>
+                                <p className="text-[11px] font-semibold uppercase tracking-wider text-white/80">Maatritva IVF, New Town</p>
+                                <h2 id="booking-title" className="font-heading text-xl font-bold mt-1">Book a Consultation</h2>
+                                <p className="text-sm text-white/85 mt-1">Share your details and our team will call you to confirm a time.</p>
+                            </div>
+
+                            <form onSubmit={handleSubmit} className="p-6 space-y-3.5">
+                                <div className="relative">
+                                    <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                                     <input
                                         type="text"
-                                        placeholder="Full Name"
                                         required
+                                        placeholder="Full name"
                                         value={formData.name}
                                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                        className="w-full px-5 py-4 bg-gray-50 border border-transparent rounded-2xl text-sm focus:ring-2 focus:ring-rose-deep/20"
+                                        className={inputCls}
                                     />
+                                </div>
+                                <div className="relative">
+                                    <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                                     <input
                                         type="tel"
-                                        placeholder="Phone Number"
                                         required
+                                        inputMode="numeric"
                                         pattern="[0-9]{10}"
+                                        maxLength={10}
+                                        placeholder="10-digit mobile number"
                                         value={formData.phone}
-                                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                                        className="w-full px-5 py-4 bg-gray-50 border border-transparent rounded-2xl text-sm focus:ring-2 focus:ring-rose-deep/20"
+                                        onChange={(e) => setFormData({ ...formData, phone: e.target.value.replace(/\D/g, '') })}
+                                        className={inputCls}
                                     />
+                                </div>
+                                <div className="relative">
+                                    <CalendarDays className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
                                     <input
                                         type="date"
                                         required
+                                        min={today}
+                                        aria-label="Preferred date"
                                         value={formData.date}
                                         onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                                        className="w-full px-5 py-4 bg-gray-50 border border-transparent rounded-2xl text-sm focus:ring-2 focus:ring-rose-deep/20"
+                                        className={inputCls}
                                     />
-                                    <button
-                                        type="submit"
-                                        disabled={loading}
-                                        className="w-full py-4 bg-gradient-to-r from-rose-deep to-rose-light text-white font-bold rounded-2xl mb-4 disabled:opacity-70 flex items-center justify-center gap-2"
-                                    >
-                                        {loading && <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
-                                        {loading ? 'Submitting...' : 'Submit Request'}
-                                    </button>
-                                </form>
-                            )}
+                                </div>
+                                <div className="relative">
+                                    <MessageSquareText className="absolute left-3.5 top-3.5 w-4 h-4 text-gray-400" />
+                                    <textarea
+                                        rows={2}
+                                        placeholder="How can we help you? (optional)"
+                                        value={formData.message}
+                                        onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                                        className="w-full pl-10 pr-3 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm text-navy placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-rose-deep/20 focus:border-rose-deep/40 focus:bg-white transition resize-none"
+                                    />
+                                </div>
+
+                                <ConsentCheckbox id="consent-popup" checked={consent} onChange={setConsent} />
+
+                                {error && <p className="text-sm text-red-600">{error}</p>}
+
+                                <button
+                                    type="submit"
+                                    disabled={loading}
+                                    className="w-full h-12 rounded-full bg-rose-deep text-white text-[15px] font-semibold flex items-center justify-center gap-2 shadow-lg shadow-rose-deep/25 hover:bg-[#9e3a5e] transition disabled:opacity-70 disabled:cursor-not-allowed"
+                                >
+                                    {loading ? (
+                                        <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                    ) : (
+                                        <>
+                                            <Send className="w-4 h-4" /> Request Appointment
+                                        </>
+                                    )}
+                                </button>
+                                <p className="text-[11px] text-center text-gray-400">Your details are kept confidential.</p>
+                            </form>
                         </motion.div>
-                    )}
-                </AnimatePresence>
-            </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </>
     );
 }

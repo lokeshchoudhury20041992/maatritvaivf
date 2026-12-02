@@ -53,11 +53,11 @@ export default function Navbar() {
                                 priority
                             />
                         </div>
-                        <div className="hidden sm:block">
-                            <p className="font-heading font-bold text-navy text-base lg:text-xl leading-tight">
+                        <div>
+                            <p className="font-heading font-bold text-navy text-[15px] lg:text-xl leading-tight">
                                 Maatritva Fertility
                             </p>
-                            <p className="text-xs lg:text-sm text-rose-deep font-medium">IVF and Health care</p>
+                            <p className="text-[11px] lg:text-sm text-rose-deep font-medium">IVF and Health care</p>
                         </div>
                     </Link>
 
@@ -147,8 +147,8 @@ export default function Navbar() {
                             Call Now
                         </a>
                         <Link
-                            href="/contact"
-                            className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-rose-deep to-rose-light text-white text-sm font-semibold rounded-full shadow-md hover:shadow-lg hover:scale-105 transition-all duration-200"
+                            href="#book"
+                            className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-rose-deep to-rose-light text-white text-sm font-semibold rounded-full shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200"
                         >
                             <Calendar className="w-4 h-4" />
                             Book Consultation
@@ -221,7 +221,7 @@ export default function Navbar() {
                                     +91 8100343839 / +91 8100353839
                                 </a>
                                 <Link
-                                    href="/contact"
+                                    href="#book"
                                     onClick={() => setIsOpen(false)}
                                     className="flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-rose-deep to-rose-light text-white font-semibold rounded-full shadow-md"
                                 >

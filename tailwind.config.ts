@@ -31,6 +31,9 @@ const config: Config = {
           light: "var(--color-sage-light)",
         },
       },
+      maxWidth: {
+        "7xl": "88rem",
+      },
       fontFamily: {
         heading: ["var(--font-heading)", "sans-serif"],
         body: ["var(--font-body)", "sans-serif"],

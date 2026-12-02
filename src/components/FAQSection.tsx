@@ -19,7 +19,7 @@ export default function FAQSection({
     const [openIndex, setOpenIndex] = useState<number | null>(null);
 
     return (
-        <section className="py-16 lg:py-24">
+        <section className="py-14 lg:py-20">
             <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="text-center mb-12">
                     <div className="inline-flex items-center gap-2 px-4 py-2 bg-rose-pale rounded-full mb-4">

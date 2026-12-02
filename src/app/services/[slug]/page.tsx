@@ -57,7 +57,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
       <SchemaMarkup schema={schema} />
       <article className="max-w-4xl mx-auto px-4 py-8 md:py-16">
         <header className="mb-10 text-center">
-          <h1 className="text-3xl md:text-5xl font-bold text-gray-900 mb-6">{service.content.h1}</h1>
+          <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-6">{service.content.h1}</h1>
           <p className="text-xl text-gray-600 mb-8">{service.content.intro}</p>
           
           <div className="flex flex-wrap justify-center gap-4 bg-rose-50 p-6 rounded-2xl border border-rose-100">

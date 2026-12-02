@@ -98,7 +98,7 @@ export default function DrChhabiGhosh() {
             <SchemaMarkup schema={getFAQSchema(faqs)} />
 
             {/* Hero */}
-            <section className="bg-gradient-to-br from-navy to-navy-light py-16 lg:py-24">
+            <section className="bg-gradient-to-br from-navy to-navy-light py-14 lg:py-20">
                 <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="grid lg:grid-cols-2 gap-12 items-center">
                         <div>
@@ -106,7 +106,7 @@ export default function DrChhabiGhosh() {
                                 <Award className="w-4 h-4 text-gold" />
                                 <span className="text-sm text-white/90 font-medium">Senior Fertility Consultant</span>
                             </div>
-                            <h1 className="font-heading text-4xl lg:text-5xl font-bold text-white mb-3">
+                            <h1 className="font-heading text-3xl lg:text-[44px] leading-tight font-bold text-white mb-3">
                                 Dr. Chhabi Ghosh
                             </h1>
                             <p className="text-rose-pale font-medium text-lg mb-4">
@@ -137,7 +137,7 @@ export default function DrChhabiGhosh() {
             </section>
 
             {/* About */}
-            <section className="py-16 lg:py-24 bg-cream">
+            <section className="py-14 lg:py-20 bg-cream">
                 <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
                     <h2 className="font-heading text-3xl font-bold text-navy mb-6">About Dr. Chhabi Ghosh</h2>
                     <div className="prose prose-gray max-w-none space-y-4 text-gray-700">
@@ -155,7 +155,7 @@ export default function DrChhabiGhosh() {
             </section>
 
             {/* Specialisations */}
-            <section className="py-16 lg:py-24 bg-white">
+            <section className="py-14 lg:py-20 bg-white">
                 <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
                     <h2 className="font-heading text-3xl font-bold text-navy mb-8 text-center">Specialisations</h2>
                     <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -177,7 +177,7 @@ export default function DrChhabiGhosh() {
             </section>
 
             {/* Achievements */}
-            <section className="py-16 lg:py-24 bg-cream">
+            <section className="py-14 lg:py-20 bg-cream">
                 <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
                     <h2 className="font-heading text-3xl font-bold text-navy mb-8 text-center">Qualifications & Experience</h2>
                     <div className="grid md:grid-cols-2 gap-6">

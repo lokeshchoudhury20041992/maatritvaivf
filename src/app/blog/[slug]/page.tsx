@@ -62,7 +62,7 @@ export default async function BlogPage({ params }: { params: Promise<{ slug: str
       <article className="max-w-3xl mx-auto px-4 py-8 md:py-16">
         <header className="mb-10">
           <p className="text-sm text-rose-600 font-bold mb-2 uppercase tracking-wide">Medical Blog</p>
-          <h1 className="text-3xl md:text-5xl font-bold text-gray-900 mb-6 leading-tight">{blog.content.h1}</h1>
+          <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-6 leading-tight">{blog.content.h1}</h1>
           <p className="text-xl text-gray-600 mb-6 italic border-l-4 border-rose-300 pl-4 py-2 bg-rose-50 rounded-r-lg">{blog.content.intro}</p>
           <div className="flex items-center gap-3 mt-8">
             <div className="w-12 h-12 bg-gray-200 rounded-full overflow-hidden border-2 border-rose-100 flex items-center justify-center font-bold text-xl text-gray-500">
